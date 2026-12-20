@@ -15,23 +15,19 @@ const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 
+
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map((url) => url.trim().replace(/\/+$/, ''))
+  .map((url) => url.trim())
   .filter(Boolean);
 
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow tools like Postman/curl with no Origin header, or any configured frontend URL
-      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
-    },
+    origin: allowedOrigins,
     credentials: true,
   })
 );
+
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
