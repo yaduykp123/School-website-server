@@ -16,23 +16,37 @@ const contactRoutes = require('./routes/contactRoutes');
 const app = express();
 
 
+const cors = require('cors');
+
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
-  .map(url => url.trim().replace(/\/$/, ''))
+  .map((url) => url.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+// Allow preview/branch URLs for this specific Vercel project only
+const vercelProjectPattern =
+  /^https:\/\/school-website(?:-[a-z0-9-]+)?-yaduykp123s-projects\.vercel\.app$/;
 
-    return callback(new Error(`CORS blocked origin: ${origin}`));
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = origin.trim().replace(/\/+$/, '');
+      if (
+        allowedOrigins.includes(cleanOrigin) ||
+        vercelProjectPattern.test(cleanOrigin)
+      ) {
+        return callback(null, true);
+      }
+
+
+      return callback(new Error(`CORS blocked origin: ${origin}`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 
 app.use(cookieParser());
 app.use(express.json());
